@@ -134,8 +134,6 @@ function App() {
     setTranslated(spokenText);
   }
 
-  JavaScript
-
 async function startCamera() {
   setCameraError('');
 
