@@ -13,22 +13,6 @@ const LANGUAGES = [
   ['Japanese', 'ja-JP'], ['Chinese', 'zh-CN'], ['Urdu', 'ur-PK']
 ];
 
-useEffect(() => {
-  if (!cameraOn) return;
-
-  const video = videoRef.current;
-  const stream = streamRef.current;
-
-  if (video && stream) {
-    video.srcObject = stream;
-
-    video.play().catch(error => {
-      console.error('Video playback error:', error);
-      setCameraError('Unable to start camera preview.');
-    });
-  }
-}, [cameraOn]);
-
 const QUICK_PHRASES = [
   'Hello, how are you?',
   'Please help me.',
@@ -38,7 +22,17 @@ const QUICK_PHRASES = [
   'I do not understand.'
 ];
 
-function App() {
+function App() {useEffect(() => {
+  if (!cameraOn || !videoRef.current || !streamRef.current) return;
+
+  const video = videoRef.current;
+  video.srcObject = streamRef.current;
+
+  video.play().catch(error => {
+    console.error('Video playback error:', error);
+    setCameraError('Unable to start camera preview.');
+  });
+}, [cameraOn]);
   const [mode, setMode] = useState('voice');
   const [from, setFrom] = useState('en-US');
   const [to, setTo] = useState('hi-IN');
