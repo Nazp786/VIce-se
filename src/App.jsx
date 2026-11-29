@@ -384,34 +384,9 @@ function stopCamera() {
             {translationError && <p className="error-note"><AlertCircle size={15}/>{translationError}</p>}
             <p className="status-line"><span className="status-dot"/> {status}</p>
           </section>}
+    {mode === 'visual' && <ISLWorkspace />}
 
-          {mode === 'visual' && <section className="panel">
-            <PanelTitle icon={<Hand/>} title="Visual communication" subtitle="Use a camera preview and quick messages to make communication easier."/>
-           <div className="notice"><AlertCircle size={17}/><span><strong>Prototype note:</strong> Automatic sign-language recognition is not enabled in this version. Sign languages have their own grammar and regional variations; this screen currently provides a camera preview and message tools, not sign interpretation.</span></div>
-            <div className="visual-grid">
-              <div className="camera-box">
-                {cameraOn ? <video ref={videoRef} autoPlay playsInline muted/> : <div className="camera-placeholder"><Camera size={34}/><strong>Camera preview</strong><span>Allow camera access to start a live preview.</span></div>}
-                <button className={`primary-button camera-button ${cameraOn ? 'secondary-button' : ''}`} onClick={cameraOn ? stopCamera : startCamera}>
-{cameraOn ? <CameraOff size={17}/> : <Camera size={17}/>}
-{cameraOn ? 'Turn camera off' : 'Turn camera on'}
-</button>
-  {cameraOn && (
-  <div className="hand-detection-status">
-    <Hand size={17} />
-    <span>
-      Hands detected: <strong>{handCount}</strong>
-    </span>
-    <span className="live-label">LIVE</span>
-  </div>
-)}
-
-              </div>
-              <div className="phrase-box"><div className="card-top"><span>Quick messages</span><span className="live-label">TAP TO SPEAK</span></div><p className="muted small">Choose a phrase to display and speak it aloud.</p><div className="phrase-list">{QUICK_PHRASES.map(phrase => <button key={phrase} className="phrase-button" onClick={() => {setTypedText(phrase); speak(phrase, to);}}>{phrase}<Volume2 size={16}/></button>)}</div></div>
-            </div>
-            <div className="compose-row"><input value={typedText} onChange={e => setTypedText(e.target.value)} placeholder="Type your own message…"/><button className="primary-button" onClick={() => speak(typedText, to)} disabled={!typedText.trim()}><Volume2 size={17}/> Speak message</button></div>
-          </section>}
-
-          {mode === 'text' && <section className="panel">
+     {mode === 'text' && <section className="panel">
             <PanelTitle icon={<MessageSquareText/>} title="Text to speech" subtitle="Type what you want to say and let your device speak it aloud."/>
             <div className="single-compose">
               <label htmlFor="tts-language">Voice language</label>
