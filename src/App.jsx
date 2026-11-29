@@ -22,17 +22,7 @@ const QUICK_PHRASES = [
   'I do not understand.'
 ];
 
-function App() {useEffect(() => {
-  if (!cameraOn || !videoRef.current || !streamRef.current) return;
-
-  const video = videoRef.current;
-  video.srcObject = streamRef.current;
-
-  video.play().catch(error => {
-    console.error('Video playback error:', error);
-    setCameraError('Unable to start camera preview.');
-  });
-}, [cameraOn]);
+function App() {
   const [mode, setMode] = useState('voice');
   const [from, setFrom] = useState('en-US');
   const [to, setTo] = useState('hi-IN');
