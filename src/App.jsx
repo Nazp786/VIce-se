@@ -5,6 +5,7 @@ import {
   Send, Sparkles, ShieldCheck, Menu, X, Check, AlertCircle,
   Globe2, ChevronDown, Play, Pause, HeartHandshake, Settings2
 } from 'lucide-react';
+import { FilesetResolver, HandLandmarker } from '@mediapipe/tasks-vision';
 
 const LANGUAGES = [
   ['English', 'en-US'], ['Hindi', 'hi-IN'], ['Spanish', 'es-ES'],
