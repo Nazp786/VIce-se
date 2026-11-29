@@ -395,7 +395,7 @@ onClick={cameraOn ? stopCamera : startCamera}>
 {cameraOn ? <CameraOff size={17}/> : <Camera size={17}/>}
 {cameraOn ? 'Turn camera off' : 'Turn camera on'}
 </button>
- {cameraOn && (
+  {cameraOn && (
   <div className="hand-detection-status">
     <Hand size={17} />
     <span>
