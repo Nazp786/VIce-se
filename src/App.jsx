@@ -386,7 +386,7 @@ function stopCamera() {
 
           {mode === 'visual' && <section className="panel">
             <PanelTitle icon={<Hand/>} title="Visual communication" subtitle="Use a camera preview and quick messages to make communication easier."/>
-            <div className="notice"><AlertCircle size={17}/><span><strong>Prototype note:</strong> Automatic sign-language recognition is not enabled in this version. Sign languages have their own grammar and regional variations; this screen currently provides a camera preview and message tools, not sign interpretation.</span></div>
+           <div className="notice"><AlertCircle size={17}/><span><strong>Prototype note:</strong> Automatic sign-language recognition is not enabled in this version. Sign languages have their own grammar and regional variations; this screen currently provides a camera preview and message tools, not sign interpretation.</span></div>
             <div className="visual-grid">
               <div className="camera-box">
                 {cameraOn ? <video ref={videoRef} autoPlay playsInline muted/> : <div className="camera-placeholder"><Camera size={34}/><strong>Camera preview</strong><span>Allow camera access to start a live preview.</span></div>}
