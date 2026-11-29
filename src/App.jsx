@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import ISLWorkspace from './ISLWorkspace';
 import {
   AudioLines, Languages, Hand, MessageSquareText, ArrowLeftRight,
   Mic, MicOff, Volume2, Copy, RefreshCw, Camera, CameraOff,
