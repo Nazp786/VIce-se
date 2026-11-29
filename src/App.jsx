@@ -13,6 +13,22 @@ const LANGUAGES = [
   ['Japanese', 'ja-JP'], ['Chinese', 'zh-CN'], ['Urdu', 'ur-PK']
 ];
 
+useEffect(() => {
+  if (!cameraOn) return;
+
+  const video = videoRef.current;
+  const stream = streamRef.current;
+
+  if (video && stream) {
+    video.srcObject = stream;
+
+    video.play().catch(error => {
+      console.error('Video playback error:', error);
+      setCameraError('Unable to start camera preview.');
+    });
+  }
+}, [cameraOn]);
+
 const QUICK_PHRASES = [
   'Hello, how are you?',
   'Please help me.',
@@ -134,27 +150,63 @@ function App() {
     setTranslated(spokenText);
   }
 
-  async function startCamera() {
-    setCameraError('');
-    if (!navigator.mediaDevices?.getUserMedia) {
-      setCameraError('Camera access requires HTTPS and a supported browser.');
-      return;
-    }
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
-      streamRef.current = stream;
-      if (videoRef.current) videoRef.current.srcObject = stream;
-      setCameraOn(true);
-    } catch {
-      setCameraError('Camera permission was denied or the camera is unavailable. You can still use the phrase board below.');
-    }
+  JavaScript
+
+async function startCamera() {
+  setCameraError('');
+
+  if (!navigator.mediaDevices?.getUserMedia) {
+    setCameraError(
+      'Camera requires HTTPS and a supported browser.'
+    );
+    return;
   }
 
-  function stopCamera() {
-    streamRef.current?.getTracks?.().forEach(track => track.stop());
-    streamRef.current = null;
-    setCameraOn(false);
+  try {
+    let stream;
+
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: 'user' },
+        audio: false
+      });
+    } catch {
+      // Fallback for devices that do not support
+      // the preferred camera setting.
+      stream = await navigator.mediaDevices.getUserMedia({
+        video: true,
+        audio: false
+      });
+    }
+
+    streamRef.current = stream;
+    setCameraOn(true);
+
+  } catch (error) {
+    console.error('Camera error:', error);
+
+    setCameraError(
+      error.name === 'NotAllowedError'
+        ? 'Please allow camera permission in your browser settings.'
+        : 'Camera unavailable. Please check your camera and try again.'
+    );
   }
+}
+
+function stopCamera() {
+  streamRef.current?.getTracks().forEach(track => {
+    track.stop();
+  });
+
+  if (videoRef.current) {
+    videoRef.current.pause();
+    videoRef.current.srcObject = null;
+  }
+
+  streamRef.current = null;
+  setCameraOn(false);
+}
+
 
   function selectMode(next) {
     setMode(next);
