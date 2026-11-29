@@ -36,6 +36,7 @@ function App() {
   const [status, setStatus] = useState('Ready when you are');
   const [cameraOn, setCameraOn] = useState(false);
   const [cameraError, setCameraError] = useState('');
+  const [handCount, setHandCount] = useState(0);
   const [mobileMenu, setMobileMenu] = useState(false);
   const [copied, setCopied] = useState(false);
   const [largeText, setLargeText] = useState(false);
@@ -63,6 +64,95 @@ useEffect(() => {
     console.error('Video playback error:', error);
     setCameraError('Camera preview could not start. Please try again.');
   });
+}, [cameraOn]);
+
+useEffect(() => {
+  if (!cameraOn) {
+    setHandCount(0);
+    return;
+  }
+
+  let cancelled = false;
+  let animationFrameId;
+  let handLandmarker = null;
+  let lastVideoTime = -1;
+
+  async function setupHandTracking() {
+    try {
+      const vision = await FilesetResolver.forVisionTasks(
+        'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/wasm'
+      );
+
+      if (cancelled) return;
+
+      handLandmarker = await HandLandmarker.createFromOptions(
+        vision,
+        {
+          baseOptions: {
+            modelAssetPath:
+              'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task'
+          },
+          runningMode: 'VIDEO',
+          numHands: 2,
+          minHandDetectionConfidence: 0.5,
+          minHandPresenceConfidence: 0.5,
+          minTrackingConfidence: 0.5
+        }
+      );
+
+      if (cancelled) {
+        handLandmarker.close();
+        return;
+      }
+
+      function detectHands() {
+        if (cancelled) return;
+
+        const video = videoRef.current;
+
+        if (
+          video &&
+          video.readyState >= 2 &&
+          video.currentTime !== lastVideoTime
+        ) {
+          lastVideoTime = video.currentTime;
+
+          const result = handLandmarker.detectForVideo(
+            video,
+            performance.now()
+          );
+
+          setHandCount(result.landmarks.length);
+        }
+
+        animationFrameId = requestAnimationFrame(detectHands);
+      }
+
+      detectHands();
+
+    } catch (error) {
+      console.error('Hand tracking error:', error);
+
+      if (!cancelled) {
+        setCameraError(
+          'Hand tracking could not start. Please refresh and try again.'
+        );
+      }
+    }
+  }
+
+  setupHandTracking();
+
+  return () => {
+    cancelled = true;
+    cancelAnimationFrame(animationFrameId);
+
+    if (handLandmarker) {
+      handLandmarker.close();
+    }
+
+    setHandCount(0);
+  };
 }, [cameraOn]);
 
   async function translateText(text, source = from, target = to) {
