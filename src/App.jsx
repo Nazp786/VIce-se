@@ -390,8 +390,17 @@ function stopCamera() {
             <div className="visual-grid">
               <div className="camera-box">
                 {cameraOn ? <video ref={videoRef} autoPlay playsInline muted/> : <div className="camera-placeholder"><Camera size={34}/><strong>Camera preview</strong><span>Allow camera access to start a live preview.</span></div>}
-                <button className={`primary-button camera-button ${cameraOn ? 'secondary-button' : ''}`} onClick={cameraOn ? stopCamera : startCamera}>{cameraOn ? <CameraOff size={17}/> : <Camera size={17}/>} {cameraOn ? 'Turn camera off' : 'Turn camera on'}</button>
-                {cameraError && <p className="error-note">{cameraError}</p>}
+                <button className={`primary-button camera-button ${cameraOn ? 'secondary-button' : ''}`} onClick={cameraOn ? stopCamera : startCamera}>{cameraOn ? <CameraOff size={17}/> : <Camera size={17}/>} {cameraOn ? 'Turn camera off' : 'Turn {cameraOn && (
+  <div className="hand-detection-status">
+    <Hand size={17} />
+    <span>
+      Hands detected: <strong>{handCount}</strong>
+    </span>
+    <span className="live-label">LIVE</span>
+  </div>
+)}">LIVE</span>
+  </div>
+)}
               </div>
               <div className="phrase-box"><div className="card-top"><span>Quick messages</span><span className="live-label">TAP TO SPEAK</span></div><p className="muted small">Choose a phrase to display and speak it aloud.</p><div className="phrase-list">{QUICK_PHRASES.map(phrase => <button key={phrase} className="phrase-button" onClick={() => {setTypedText(phrase); speak(phrase, to);}}>{phrase}<Volume2 size={16}/></button>)}</div></div>
             </div>
