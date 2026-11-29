@@ -390,8 +390,7 @@ function stopCamera() {
             <div className="visual-grid">
               <div className="camera-box">
                 {cameraOn ? <video ref={videoRef} autoPlay playsInline muted/> : <div className="camera-placeholder"><Camera size={34}/><strong>Camera preview</strong><span>Allow camera access to start a live preview.</span></div>}
-                <button 
-onClick={cameraOn ? stopCamera : startCamera}>
+                <button className={`primary-button camera-button ${cameraOn ? 'secondary-button' : ''}`} onClick={cameraOn ? stopCamera : startCamera}>
 {cameraOn ? <CameraOff size={17}/> : <Camera size={17}/>}
 {cameraOn ? 'Turn camera off' : 'Turn camera on'}
 </button>
