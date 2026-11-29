@@ -52,6 +52,18 @@ function App() {
     };
   }, []);
 
+useEffect(() => {
+  if (!cameraOn || !videoRef.current || !streamRef.current) return;
+
+  const video = videoRef.current;
+  video.srcObject = streamRef.current;
+
+  video.play().catch(error => {
+    console.error('Video playback error:', error);
+    setCameraError('Camera preview could not start. Please try again.');
+  });
+}, [cameraOn]);
+
   async function translateText(text, source = from, target = to) {
     if (!text.trim()) return;
     setTranslationBusy(true);
