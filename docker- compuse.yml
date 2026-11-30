@@ -1,0 +1,7 @@
+
+services:
+  voxera:
+    build: .
+    container_name: voxera
+    ports:
+      - "3000:3000"
