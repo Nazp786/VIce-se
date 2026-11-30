@@ -1,10 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
+import ISLWorkspace from './ISLWorkspace';
 import {
   AudioLines, Languages, Hand, MessageSquareText, ArrowLeftRight,
   Mic, MicOff, Volume2, Copy, RefreshCw, Camera, CameraOff,
   Send, Sparkles, ShieldCheck, Menu, X, Check, AlertCircle,
   Globe2, ChevronDown, Play, Pause, HeartHandshake, Settings2
 } from 'lucide-react';
+import { FilesetResolver, HandLandmarker } from '@mediapipe/tasks-vision';
 
 const LANGUAGES = [
   ['English', 'en-US'], ['Hindi', 'hi-IN'], ['Spanish', 'es-ES'],
@@ -35,6 +37,7 @@ function App() {
   const [status, setStatus] = useState('Ready when you are');
   const [cameraOn, setCameraOn] = useState(false);
   const [cameraError, setCameraError] = useState('');
+  const [handCount, setHandCount] = useState(0);
   const [mobileMenu, setMobileMenu] = useState(false);
   const [copied, setCopied] = useState(false);
   const [largeText, setLargeText] = useState(false);
@@ -62,6 +65,95 @@ useEffect(() => {
     console.error('Video playback error:', error);
     setCameraError('Camera preview could not start. Please try again.');
   });
+}, [cameraOn]);
+
+useEffect(() => {
+  if (!cameraOn) {
+    setHandCount(0);
+    return;
+  }
+
+  let cancelled = false;
+  let animationFrameId;
+  let handLandmarker = null;
+  let lastVideoTime = -1;
+
+  async function setupHandTracking() {
+    try {
+      const vision = await FilesetResolver.forVisionTasks(
+        'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/wasm'
+      );
+
+      if (cancelled) return;
+
+      handLandmarker = await HandLandmarker.createFromOptions(
+        vision,
+        {
+          baseOptions: {
+            modelAssetPath:
+              'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task'
+          },
+          runningMode: 'VIDEO',
+          numHands: 2,
+          minHandDetectionConfidence: 0.5,
+          minHandPresenceConfidence: 0.5,
+          minTrackingConfidence: 0.5
+        }
+      );
+
+      if (cancelled) {
+        handLandmarker.close();
+        return;
+      }
+
+      function detectHands() {
+        if (cancelled) return;
+
+        const video = videoRef.current;
+
+        if (
+          video &&
+          video.readyState >= 2 &&
+          video.currentTime !== lastVideoTime
+        ) {
+          lastVideoTime = video.currentTime;
+
+          const result = handLandmarker.detectForVideo(
+            video,
+            performance.now()
+          );
+
+          setHandCount(result.landmarks.length);
+        }
+
+        animationFrameId = requestAnimationFrame(detectHands);
+      }
+
+      detectHands();
+
+    } catch (error) {
+      console.error('Hand tracking error:', error);
+
+      if (!cancelled) {
+        setCameraError(
+          'Hand tracking could not start. Please refresh and try again.'
+        );
+      }
+    }
+  }
+
+  setupHandTracking();
+
+  return () => {
+    cancelled = true;
+    cancelAnimationFrame(animationFrameId);
+
+    if (handLandmarker) {
+      handLandmarker.close();
+    }
+
+    setHandCount(0);
+  };
 }, [cameraOn]);
 
   async function translateText(text, source = from, target = to) {
@@ -292,22 +384,9 @@ function stopCamera() {
             {translationError && <p className="error-note"><AlertCircle size={15}/>{translationError}</p>}
             <p className="status-line"><span className="status-dot"/> {status}</p>
           </section>}
+    {mode === 'visual' && <ISLWorkspace />}
 
-          {mode === 'visual' && <section className="panel">
-            <PanelTitle icon={<Hand/>} title="Visual communication" subtitle="Use a camera preview and quick messages to make communication easier."/>
-            <div className="notice"><AlertCircle size={17}/><span><strong>Prototype note:</strong> Automatic sign-language recognition is not enabled in this version. Sign languages have their own grammar and regional variations; this screen currently provides a camera preview and message tools, not sign interpretation.</span></div>
-            <div className="visual-grid">
-              <div className="camera-box">
-                {cameraOn ? <video ref={videoRef} autoPlay playsInline muted/> : <div className="camera-placeholder"><Camera size={34}/><strong>Camera preview</strong><span>Allow camera access to start a live preview.</span></div>}
-                <button className={`primary-button camera-button ${cameraOn ? 'secondary-button' : ''}`} onClick={cameraOn ? stopCamera : startCamera}>{cameraOn ? <CameraOff size={17}/> : <Camera size={17}/>} {cameraOn ? 'Turn camera off' : 'Turn camera on'}</button>
-                {cameraError && <p className="error-note">{cameraError}</p>}
-              </div>
-              <div className="phrase-box"><div className="card-top"><span>Quick messages</span><span className="live-label">TAP TO SPEAK</span></div><p className="muted small">Choose a phrase to display and speak it aloud.</p><div className="phrase-list">{QUICK_PHRASES.map(phrase => <button key={phrase} className="phrase-button" onClick={() => {setTypedText(phrase); speak(phrase, to);}}>{phrase}<Volume2 size={16}/></button>)}</div></div>
-            </div>
-            <div className="compose-row"><input value={typedText} onChange={e => setTypedText(e.target.value)} placeholder="Type your own message…"/><button className="primary-button" onClick={() => speak(typedText, to)} disabled={!typedText.trim()}><Volume2 size={17}/> Speak message</button></div>
-          </section>}
-
-          {mode === 'text' && <section className="panel">
+     {mode === 'text' && <section className="panel">
             <PanelTitle icon={<MessageSquareText/>} title="Text to speech" subtitle="Type what you want to say and let your device speak it aloud."/>
             <div className="single-compose">
               <label htmlFor="tts-language">Voice language</label>
