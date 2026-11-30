@@ -1,4 +1,4 @@
-# VOXERA — Communication Without Barriers
+# VICE-SE — Communication Without Barriers
 
 A responsive web app prototype for voice translation, text-to-speech, and accessible communication tools. It is built with React + Vite and can be deployed as a website. The project is structured so it can later be wrapped as an Android app with Capacitor.
 
@@ -15,7 +15,7 @@ A responsive web app prototype for voice translation, text-to-speech, and access
 
 ## Important limitations — please read
 
-This is a **working prototype, not the complete production VOXERA vision**.
+This is a **working prototype, not the complete production VICE-SE vision**.
 
 - Automatic sign-language recognition is **not implemented**. The visual communication screen currently offers camera preview and quick phrases only. Reliable sign-language interpretation requires language-specific datasets, an appropriate trained model, and testing with sign-language users and experts.
 - Speech recognition depends on browser/device support. Chrome generally has better support than many mobile browsers.
@@ -57,7 +57,7 @@ The web app is mobile responsive and installable as a PWA-capable site. To creat
 
 ```bash
 npm install @capacitor/core @capacitor/cli
-npx cap init VOXERA com.voxera.app --web-dir=dist
+npx cap init VISE-SE com.vice-se.app --web-dir=dist
 npm install @capacitor/android
 npm run build
 npx cap add android
