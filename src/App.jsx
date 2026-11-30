@@ -342,7 +342,7 @@ function stopCamera() {
           <div className="hero-copy">
             <div className="eyebrow"><Sparkles size={14}/> COMMUNICATION, REIMAGINED</div>
             <h1>Every voice.<br/><span>Every way.</span></h1>
-            <p>Connect beyond language and speech barriers. Choose how you communicate — VOXERA helps bring your message across.</p>
+            <p>Connect beyond language and speech barriers. Choose how you communicate — VICE-SE helps bring your message across.</p>
             <div className="hero-proof"><span><ShieldCheck size={16}/> Designed with accessibility in mind</span><span><Globe2 size={16}/> Multiple languages</span></div>
           </div>
           <div className="hero-art" aria-hidden="true">
