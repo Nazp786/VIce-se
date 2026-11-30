@@ -83,30 +83,23 @@ export default function ISLWorkspace() {
   }
 
   async function startCamera() {
-    try {
-      setStatus('Requesting camera permission...');
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: 'user' },
-        audio: false
-      });
+  try {
+    setStatus('Requesting camera permission...');
 
-      streamRef.current = stream;
-      setMode('live');
-      setCameraOn(true);
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: 'user' },
+      audio: false
+    });
 
-      requestAnimationFrame(async () => {
-        if (videoRef.current) {
-          videoRef.current.srcObject = stream;
-          await videoRef.current.play();
-          await loadLandmarker();
-          detectLive();
-        }
-      });
-    } catch (error) {
-      console.error(error);
-      setStatus('Camera unavailable. Please allow camera access.');
-    }
+    streamRef.current = stream;
+    setMode('live');
+    setCameraOn(true);
+    setStatus('Camera permission granted. Starting preview...');
+  } catch (error) {
+    console.error(error);
+    setStatus('Camera unavailable. Please allow camera access.');
   }
+}
 
   function stopCamera() {
     cancelAnimationFrame(animationRef.current);
@@ -250,24 +243,33 @@ export default function ISLWorkspace() {
       utterance.lang = 'en-IN';
       window.speechSynthesis.speak(utterance);
     }
-  }
+  }useEffect(() => {
+  if (!cameraOn || !streamRef.current) return;
 
-  return (
-    <section className="panel">
-      <div className="panel-title">
-        <Hand size={22} />
-        <div>
-          <h2>ISL Communication Workspace</h2>
-          <p>Indian Sign Language — camera and communication tools</p>
-        </div>
-      </div>
+  let cancelled = false;
 
-      <div className="notice">
-        Hand tracking is available in this prototype. Actual ISL sign
-        recognition and translation require a trained and validated model.
-      </div>
+  async function setupCamera() {
+    const video = videoRef.current;
+    const stream = streamRef.current;
 
-      <div className="visual-grid">
+    if (!video || !stream) return;
+
+    try {
+      video.srcObject = stream;
+      await video.play();
+      await loadLandmarker();
+
+      if (!cancelled) {
+        setStatus('Camera tracking is running');
+        detectLive();
+      }
+    } catch (error) {
+      console.error(error);
+      if (!cancelled) {
+        setStatus('Could not start camera tracking. Please try again.');
+      }
+    }
+ c
         <div className="camera-box">
           <div className="isl-mode-tabs">
             <button onClick={() => { stopCamera(); setMode('live'); }}>
