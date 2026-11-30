@@ -321,9 +321,9 @@ function stopCamera() {
   return (
     <div className={`app-shell ${largeText ? 'large-text' : ''}`}>
       <header className="topbar">
-        <a className="brand" href="#" onClick={() => selectMode('voice')} aria-label="VOXERA home">
+        <a className="brand" href="#" onClick={() => selectMode('voice')} aria-label="VICE-SE home">
           <span className="brand-mark">V</span>
-          <span>VOXERA<span className="brand-dot">.</span><small>COMMUNICATION WITHOUT BARRIERS</small></span>
+          <span>VICE-SE<span className="brand-dot">.</span><small>COMMUNICATION WITHOUT BARRIERS</small></span>
         </a>
         <nav className="desktop-nav" aria-label="Main navigation">
           {navItems.map(item => <button key={item.id} className={`nav-link ${mode === item.id ? 'active' : ''}`} onClick={() => selectMode(item.id)}><item.icon size={16}/>{item.label}</button>)}
@@ -416,7 +416,7 @@ function stopCamera() {
         </section>
       </main>
 
-      <footer><a className="footer-brand" href="#">VOXERA<span>.</span></a><span>Communication without barriers.</span><span className="footer-note">An early prototype — not for emergency or critical communication.</span></footer>
+      <footer><a className="footer-brand" href="#">VICE-SE<span>.</span></a><span>Communication without barriers.</span><span className="footer-note">An early prototype — not for emergency or critical communication.</span></footer>
     </div>
   );
 }
