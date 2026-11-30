@@ -1,4 +1,4 @@
-aimport React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { FilesetResolver, HandLandmarker } from '@mediapipe/tasks-vision';
 import {
   Camera, Video, Upload, Hand, Download, Volume2,
