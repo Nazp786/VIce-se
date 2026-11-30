@@ -1,7 +1,7 @@
 
 services:
-  voxera:
+ vice-se:
     build: .
-    container_name: voxera
+    container_name: vice-se
     ports:
       - "3000:3000"
